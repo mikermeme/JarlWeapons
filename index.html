@@ -4,179 +4,149 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Jarl Weapon Catalog</title>
-
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #0f0f0f;
-  color: #fff;
-  margin: 0;
-  padding: 16px;
-}
-
-h1 {
-  text-align: center;;
-}
-
-a:link {
-  color: #ffa401;
-  text-decoration: none;
-}
-
-a:visited {
-  color: #a00;
-}
-
-h2 {
-  margin: 0;
-  padding: 10px;
-  cursor: pointer;
-  background: #1c1c1c;
-  border-radius: 6px;
-  user-select: none;
-}
-
-* {
-  box-sizing: border-box;
-}
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
 
 html, body {
+  margin: 0;
+  padding: 0;
   overflow-x: hidden;
   max-width: 100%;
 }
 
-.section {
-  margin-top: 10px;
-  margin-right: 10px;
+body {
+  font-family: Arial, sans-serif;
+  background: #0f0f0f;
+  color: #fff;
+  padding: 16px;
 }
 
-.section.collapsed .weapon-grid {
-  display: none;
+a { color: #ffa401; text-decoration: none; }
+a:visited { color: #cc6600; }
+a:hover { color: #ffc04a; }
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+h1 {
+  text-align: center;
+  margin: 0 0 16px;
+  font-size: clamp(1rem, 4vw, 1.6rem);
+  line-height: 1.3;
+}
+
+/* ============================================================
+   TOOLBAR
+   ============================================================ */
+.toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
 }
 
 #search {
-  width: 100%;
-  padding: 10px;
-  margin-bottom: 16px;
+  flex: 1;
+  min-width: 160px;
+  padding: 10px 12px;
   font-size: 16px;
   border-radius: 6px;
-  border: none;
+  border: 1px solid #333;
+  background: #1a1a1a;
+  color: #fff;
+  outline: none;
+  transition: border-color 0.15s;
+}
+#search:focus { border-color: #ffa401; }
+
+#sort-select {
+  padding: 10px 12px;
+  font-size: 14px;
+  border-radius: 6px;
+  border: 1px solid #333;
+  background: #1a1a1a;
+  color: #fff;
+  cursor: pointer;
+  outline: none;
+}
+#sort-select:focus { border-color: #ffa401; }
+
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
 }
 
+.toolbar-btn {
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  border-radius: 6px;
+  border: 1px solid #333;
+  background: #1a1a1a;
+  color: #fff;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.toolbar-btn:hover,
+.toolbar-btn:focus { border-color: #ffa401; }
+
+/* ============================================================
+   SEARCH HINT
+   ============================================================ */
+#search-hint {
+  font-size: 12px;
+  color: #666;
+  margin: -2px 0 10px;
+}
+#search-hint .hint-star { color: #3f7a4f; }
+
+/* ============================================================
+   RESULT COUNT
+   ============================================================ */
+#result-count {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 10px;
+  min-height: 16px;
+}
+
+/* ============================================================
+   LOADING SPINNER
+   ============================================================ */
 #loading {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-
   padding: 40px 0;
 }
 
 .spinner {
   width: 48px;
   height: 48px;
-
   border: 4px solid #333;
-  border-top: 4px solid #fff;
+  border-top: 4px solid #ffa401;
   border-radius: 50%;
-
-  animation: spin 1s linear infinite;
+  animation: spin 0.9s linear infinite;
 }
 
 .loading-text {
   margin-top: 12px;
-  color: #ccc;
+  color: #888;
   font-size: 14px;
 }
 
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-  to {
-    transform: rotate(360deg);
-  }
-}
+/* ============================================================
+   SECTIONS CONTAINER
+   ============================================================ */
+#weapons { display: block; }
 
-.weapon-grid {
-  display: grid;
-
-  grid-template-columns:
-    repeat(auto-fit, minmax(140px, 1fr));
-
-  gap: 10px;
-  margin-top: 10px;
-
-  width: 100%;
-}
-
-.weapon-card {
-  position: relative;
-  
-  border: 1px solid #333;
-  padding: 10px;
-  background: #181818;
-  border-radius: 10px;
-}
-
-.sprite-wrap {
-  position: relative;
-  width: 96px;
-  height: 96px;
-  margin: auto;
-}
-
-.sprite {
-  width: 96px;
-  height: 96px;
-
-  background-image: url("spritesheet.png");
-  background-repeat: no-repeat;
-
-  image-rendering: crisp-edges;
-  flex-shrink: 0;
-}
-
-.level-badge {
-  position: absolute;
-  top: 0px;
-  right: 0px;
-
-  background: none;
-  color: #ffa401;
-
-  font-size: 20px;
-  font-weight: bold;
-
-  padding: 0;
-  border-radius: 0;
-
-  text-shadow: 
-  0 0 4px black,
-  0 4px 4px rgba(0,0,0,0.8);
-}
-
-.weapon-name {
-  text-align: center;
-  margin-top: 6px;
-  font-weight: bold;
-  font-size: 16px;
-}
-
-.damage-list {
-  font-size: 13px;
-  margin-top: 6px;
-  line-height: 1.4em;
-  color: #ccc;
-}
-
-#weapons {
-  display: block;
-  transition: all 0.2s ease;
-}
-
-/* When window is wider than tall → 2 columns */
 @media (min-aspect-ratio: 1/1) {
   #weapons {
     display: grid;
@@ -184,394 +154,703 @@ html, body {
     gap: 16px;
     align-items: start;
   }
-  .section {
-    break-inside: avoid;
-  }
 }
 @media (min-aspect-ratio: 16/9) {
-  #weapons {
-    grid-template-columns: 1fr 1fr 1fr 1fr;
-  }
+  #weapons { grid-template-columns: repeat(4, 1fr); }
 }
 
+/* ============================================================
+   SECTION
+   ============================================================ */
+.section { break-inside: avoid; }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  margin: 0;
+  cursor: pointer;
+  background: #1c1c1c;
+  border-radius: 6px;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s;
+}
+.section-header:hover { background: #252525; }
+.section-header:focus { outline: none; }
+
+.section-title { font-size: 1.1em; font-weight: bold; }
+
+.section-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-count {
+  font-size: 12px;
+  color: #555;
+}
+
+.section-toggle {
+  font-size: 11px;
+  color: #555;
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.section.collapsed .section-toggle { transform: rotate(-90deg); }
+.section.collapsed .weapon-grid    { display: none; }
+
+/* ============================================================
+   WEAPON GRID
+   ============================================================ */
+.weapon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  width: 100%;
+}
+
+/* ============================================================
+   WEAPON CARD
+   ============================================================ */
+.weapon-card {
+  position: relative;
+  border: 1px solid #2a2a2a;
+  padding: 10px;
+  background: #161616;
+  border-radius: 10px;
+  transition: border-color 0.15s, background 0.15s;
+  display: flex;
+  flex-direction: column;
+}
+.weapon-card:hover {
+  border-color: #444;
+  background: #1d1d1d;
+}
+
+/* ============================================================
+   SPRITE
+   ============================================================ */
+.sprite-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+.sprite {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  image-rendering: crisp-edges;
+  display: block;
+}
+
+/* Shown when a weapon has no sprite file */
+.sprite-fallback {
+  width: 96px;
+  height: 96px;
+  background: #1e1e1e;
+  border: 1px dashed #333;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: bold;
+  color: #444;
+  letter-spacing: -1px;
+}
+
+/* ============================================================
+   BADGES (level + nostalgia)
+   ============================================================ */
+.level-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: #ffa401;
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 1;
+  text-shadow: 0 0 4px #000, 0 2px 6px rgba(0,0,0,0.9);
+  pointer-events: none;
+}
+
+.nostalgia-badge {
+  position: absolute;
+  top: 0;
+  left: 1px;
+  color: #3f7a4f;
+  font-size: 15px;
+  line-height: 1;
+  opacity: 1;
+  pointer-events: none;
+}
+
+/* ============================================================
+   WEAPON NAME
+   ============================================================ */
+.weapon-name {
+  text-align: center;
+  margin-top: 7px;
+  font-weight: bold;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+/* ============================================================
+   DAMAGE LIST
+   ============================================================ */
+.damage-list {
+  font-size: 13px;
+  margin-top: 6px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.damage-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.damage-type  { color: #888; font-size: 12px; }
+.damage-value { color: #ddd; font-weight: bold; white-space: nowrap; }
+.damage-detail { color: #555; font-size: 11px; position: relative; top: -2px; }
+
+/* ============================================================
+   COST ROW
+   ============================================================ */
+.cost-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 7px;
+  padding-top: 5px;
+  border-top: 1px solid #232323;
+}
+.cost-label { color: #666; font-size: 12px; }
+.cost-value { color: #ffd27a; font-weight: bold; }
+
+/* ============================================================
+   EMPTY / ERROR STATES
+   ============================================================ */
+.state-message {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #555;
+  padding: 40px 0;
+  font-size: 15px;
+}
 </style>
 </head>
 
 <body>
 
-<h1>Jarl Weapon Catalog ⚔️ <a href="https://www.comfyvalheimserver.com/">Join</a> the Comfy Valheim <a href="https://docs.google.com/spreadsheets/d/1Xij6i1JIUT8iAdVgMDuwy9JzZGvMaU0xv85pSJZmElM/edit?usp=sharing">Slayers!</a></h1>
+<h1>Jarl Weapon Catalog ⚔️
+  <a href="https://www.comfyvalheimserver.com/">Join</a> the Comfy Valheim
+  <a href="https://docs.google.com/spreadsheets/d/1Xij6i1JIUT8iAdVgMDuwy9JzZGvMaU0xv85pSJZmElM/edit?usp=sharing">Slayers!</a>
+</h1>
 
-<input id="search" placeholder="Search weapons..." />
+<div class="toolbar">
+  <input id="search" placeholder="Search weapons… try 'nostalgia', 'slash', 'bows'" autocomplete="off" spellcheck="false" />
+  <select id="sort-select" aria-label="Sort weapons">
+    <option value="default">Order: Default</option>
+    <option value="name-asc">Name A → Z</option>
+    <option value="name-desc">Name Z → A</option>
+    <option value="level-asc">Level Low → High</option>
+    <option value="level-desc">Level High → Low</option>
+  </select>
+  <div class="toolbar-actions">
+    <button type="button" id="expand-all" class="toolbar-btn">Expand all</button>
+    <button type="button" id="collapse-all" class="toolbar-btn">Collapse all</button>
+  </div>
+</div>
+
+<div id="search-hint"><span class="hint-star">★</span> marks nostalgia weapons</div>
+
+<div id="result-count" aria-live="polite"></div>
 
 <div id="loading">
   <div class="spinner"></div>
-  <div class="loading-text">Loading weapons...</div>
+  <div class="loading-text">Loading weapons…</div>
 </div>
 
-<div id="weapons"></div>
+<div id="weapons" role="main"></div>
 
 <script>
-const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTGlBhM2phLsu16Kgj0rOg-IaqMRLMNLYaowGHYoLHp5jvIkADZzOkGQP9PO82mrqRZ72EV4-d7D4VT/pub?gid=0&single=true&output=csv";
+/* ================================================================
+   CONFIG
+   All tunable values live here. Update this block when server
+   settings change — no need to dig through the rest of the code.
+   ================================================================ */
+const CONFIG = {
 
-const spriteIndexMap = {
-  "AtgeirBlackmetal":0,
-  "AtgeirBronze":1,
-  "AtgeirHimminAfl":2,
-  "AtgeirIron":3,
-  "AtgeirWood":4,
-  "axe_blackmetal":5,
-  "axe_bronze":6,
-  "axe_flint":7,
-  "axe_iron":8,
-  "axe_JotunBane":9,
-  "axe_stone":10,
-  "axe_wood":11,
-  "AxeBerzerker":12,
-  "AxeBerzerker_Blood":13,
-  "AxeBerzerker_Lightning":14,
-  "AxeBerzerker_Nature":15,
-  "AxeEarly":16,
-  "BattleAxe":17,
-  "BattleAxe_Blackmetal":18,
-  "BattleAxe_crystal":19,
-  "BattleAxe_SkullSplittur":20,
-  "BattleAxe_wood":21,
-  "bow":22,
-  "bow_ashlands":23,
-  "bow_ashlandsblood":24,
-  "bow_ashlandsroot":25,
-  "bow_ashlandsstorm":26,
-  "bow_draugrfang":27,
-  "bow_finewood":28,
-  "bow_huntsman":29,
-  "bow_spinesnap":30,
-  "club":31,
-  "crossbow_arbalest":32,
-  "crossbow_ripper":33,
-  "crossbow_ripper_blood":34,
-  "crossbow_ripper_root":35,
-  "crossbow_ripper_storm":36,
-  "FistBjornClaw":37,
-  "FistBjornClawUndead":38,
-  "FistFenringClaw":39,
-  "knife_blackmetal":40,
-  "knife_chitin":41,
-  "knife_copper":42,
-  "knife_flint":43,
-  "knife_silver":44,
-  "knife_skollandhati":45,
-  "knife_wood":46,
-  "MaceBronze":47,
-  "MaceEldner":48,
-  "MaceEldner_Blood":49,
-  "MaceEldner_Lightning":50,
-  "MaceEldner_Nature":51,
-  "MaceIron":52,
-  "MaceNeedle":53,
-  "MaceSilver":54,
-  "MaceWood":55,
-  "pickaxe_antler":56,
-  "pickaxe_blackmetal":57,
-  "pickaxe_bronze":58,
-  "pickaxe_iron":59,
-  "pickaxe_stone":60,
-  "SledgeDemolisher":61,
-  "SledgeIron":62,
-  "SledgeStagbreaker":63,
-  "SledgeWood":64,
-  "SpearAncientbark":65,
-  "SpearBronze":66,
-  "SpearCarapace":67,
-  "SpearFlint":68,
-  "SpearSplitner":69,
-  "SpearSplitner_Blood":70,
-  "SpearSplitner_Lightning":71,
-  "SpearSplitner_Nature":72,
-  "SpearWolffang":73,
-  "SpearWood":74,
-  "SwordBlackmetal":75,
-  "SwordBronze":76,
-  "SwordIron":77,
-  "SwordKrom":78,
-  "SwordMistwalker":79,
-  "SwordNiedhogg":80,
-  "SwordNiedhogg_Blood":81,
-  "SwordNiedhogg_Lightning":82,
-  "SwordNiedhogg_Nature":83,
-  "SwordSilver":84,
-  "SwordWood":85,
-  "Swordwood2h":86,
-  "THSwordSlayer":87,
-  "THSWordSlayer_Blood":88,
-  "THSwordSlayer_Lightning":89,
-  "THSwordSlayer_Nature":90,
+  /* -- Data source -- */
+  csvUrl: './jarlweapons.csv',
+
+  /* -- Wooden weapons --
+     These show (rawLevel × woodenLevelMultiplier) in the level badge
+     to reflect their effective quality, and their damage breakdown is
+     displayed without the base/scale split since the scaling is
+     already folded into the number.
+     Update woodenLevelMultiplier if the server changes the ratio. */
+  woodenLevelMultiplier: 5,
+  isWooden(name) {
+    return name.toLowerCase().startsWith('wooden');
+  },
+
+  /* -- Damage formula --
+     total = base + scale × (level − 1)
+     If the formula changes server-side, only this function needs updating. */
+  calcTotal(base, scale, level) {
+    return base + scale * (level - 1);
+  },
+
+  /* -- Cost label --
+     Types listed here show "Eitr" instead of "Stamina" for their cost.
+     Add the exact type strings used in jarlweapons.csv if magic weapons
+     gain a proper type column value later. */
+  eitrTypes: ['Magic', 'Staves'],
+
+  /* -- Non-Jarl weapons --
+     Sprites listed here belong to vanilla weapons that are not part of
+     the Jarl set, so their rows are hidden even if the sheet has a type
+     filled in. */
+  excludedSprites: ['SwordFire', 'SwordDyrnwyn'],
 };
-const DISPLAY_SIZE = 96;
-const SPRITES_PER_ROW = 10;
-let weapons = [];
 
-fetch("./jarlweapons.json")
-  .then(r => r.json())
-  .then(data => {
+/* ================================================================
+   DATA LOADING
+   ================================================================ */
+let allWeapons = [];
 
-    weapons = data
+fetch(CONFIG.csvUrl)
+  .then(r => {
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.text();
+  })
+  .then(csv => {
+    allWeapons = parseCSV(csv)
       .map(transformWeapon)
-      .filter(w => w.type); // remove blank types
-    requestAnimationFrame(() => {
-      render();
-      document.getElementById("loading").style.display = "none";
-    });
+      .filter(w => w.type) // rows with no type are section headers or non-Jarl weapons
+      .filter(w => !CONFIG.excludedSprites.includes(w.sprite));
+
+    document.getElementById('loading').style.display = 'none';
+    render();
+  })
+  .catch(err => {
+    document.getElementById('loading').innerHTML =
+      `<div class="state-message">⚠️ Failed to load weapon data: ${err.message}</div>`;
   });
 
+/* ================================================================
+   CSV
+   Splits the sheet into one object per row, keyed by header name.
+   Handles quoted fields and CRLF line endings.
+   ================================================================ */
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else inQuotes = false;
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(field);
+      field = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+    } else {
+      field += ch;
+    }
+  }
+
+  if (field !== '' || row.length) {
+    row.push(field);
+    rows.push(row);
+  }
+
+  if (!rows.length) return [];
+
+  const headers = rows[0].map(h => h.replace(/^\uFEFF/, '').trim());
+
+  return rows.slice(1)
+    .filter(r => (r[0] || '').trim())
+    .map(r => {
+      const obj = {};
+      headers.forEach((h, i) => {
+        if (h) obj[h] = (r[i] || '').trim();
+      });
+      return obj;
+    });
+}
+
+/* ================================================================
+   TRANSFORM
+   Converts a raw CSV row into the shape the renderer expects.
+   ================================================================ */
 function transformWeapon(raw) {
+  const name     = (raw.Name    || raw.name    || '').trim();
+  const type     = (raw.Type    || raw.type    || '').trim();
+  const sprite   = (raw['Sprite Name'] || raw.sprite || '').trim();
+  const level    = Number(raw.Level    || raw.level   || 0) || 0;
+  const cost     = Number(raw['Resource Cost'] || raw.cost || 0) || 0;
 
-  const rawLevel = Number(raw.Level || raw.level || 0);
+  // Accept "TRUE"/"FALSE"/"true"/"false"/""
+  const nostalgia = /^true$/i.test(raw.nostalgia || raw.Nostalgia || '');
 
-  const name =
-    (raw.Name || raw.name || "").trim();
-
-  const type =
-    (raw.Type || raw.type || "").trim();
-
-  const sprite =
-    raw["Sprite Name"] ||
-    raw.sprite ||
-    "";
-
-  const cost =
-    Number(
-      raw["Resource Cost"] ||
-      raw.cost ||
-      0
-    );
-
-  const nostalgia =
-    /^true$/i.test(raw["nostalgia"]) ||
-    /^true$/i.test(raw.nostalgia) ||
-    false;
-
-  const isWooden =
-    name.toLowerCase().includes("wooden");
-
-  const displayLevel =
-    isWooden ? rawLevel * 5 : rawLevel;
+  const isWooden = CONFIG.isWooden(name);
 
   const w = {
     name,
     sprite,
     type,
-    level: rawLevel,
-    displayLevel,
+    level,
+    displayLevel: isWooden ? level * CONFIG.woodenLevelMultiplier : level,
     isWooden,
     cost,
     nostalgia,
-    damage: []
+    costLabel: CONFIG.eitrTypes.includes(type) ? 'Eitr' : 'Stamina',
+    damage: [],
   };
 
-  /* ---------------- DAMAGE SCHEMA ---------------- */
-
+  // Parse every column ending in "Base" as a damage type.
+  // The matching "Scale" column is found case-insensitively.
   Object.keys(raw).forEach(key => {
+    if (!key.toLowerCase().endsWith('base')) return;
 
-    if (!key.toLowerCase().endsWith("base"))
-      return;
+    const damageType = key.replace(/base$/i, '').trim();
 
-    const damageType =
-      key.replace(/base$/i, "").trim();
+    // Find matching scale key (tolerant of capitalisation differences)
+    const scaleKey = Object.keys(raw).find(
+      k => k.toLowerCase() === (damageType.toLowerCase() + 'scale')
+    );
 
-    const scaleKey =
-      `${damageType}Scale`;
-
-    const base =
-      Number(raw[key]) || 0;
-
-    const scale =
-      Number(raw[scaleKey]) || 0;
-
-    if (base === 0 && scale === 0)
-      return;
+    const base  = Number(raw[key])         || 0;
+    const scale = Number(raw[scaleKey])    || 0;
+    if (base === 0 && scale === 0) return;
 
     w.damage.push({
       type: damageType,
       base,
       scale,
-      total: base + scale * (rawLevel - 1)
+      total: CONFIG.calcTotal(base, scale, level),
     });
   });
 
   return w;
 }
 
-/* ---------------- SEARCH ---------------- */
+/* ================================================================
+   SEARCH & SORT
+   ================================================================ */
+document.getElementById('search').addEventListener('input', render);
+document.getElementById('sort-select').addEventListener('change', render);
 
-document.getElementById("search").addEventListener("input", render);
+function matchesSearch(w, query) {
+  if (!query) return true;
+  const q = query.toLowerCase().trim();
 
-function matchesSearch(w, q) {
-  if (!q) return true;
+  // "nostalgia" keyword filters to classic weapons only.
+  // Any prefix of at least three letters ("nos", "nost", …) works too.
+  if (q.length >= 3 && 'nostalgia'.startsWith(q)) return w.nostalgia;
 
-  q = q.toLowerCase().trim();
-
-  // ---------------- SPECIAL FILTER ----------------
-  if ("nostalgia".startsWith(q)) {
-    return w.nostalgia === true;
-  }
-
-  // ---------------- NORMAL SEARCH ----------------
   return (
-    w.name.toLowerCase().includes(q) ||
-    w.type.toLowerCase().includes(q) ||
+    w.name.toLowerCase().includes(q)   ||
+    w.type.toLowerCase().includes(q)   ||
     w.sprite.toLowerCase().includes(q) ||
     w.damage.some(d => d.type.toLowerCase().includes(q))
   );
 }
 
-/* ---------------- RENDER ---------------- */
+function sortWeapons(list, key) {
+  const copy = [...list];
+  switch (key) {
+    case 'name-asc':         return copy.sort((a, b) => a.name.localeCompare(b.name));
+    case 'name-desc':        return copy.sort((a, b) => b.name.localeCompare(a.name));
+    case 'level-asc':        return copy.sort((a, b) => a.level - b.level);
+    case 'level-desc':       return copy.sort((a, b) => b.level - a.level);
+    default:                 return copy; // preserve original CSV order
+  }
+}
 
-function render() {
-  const container = document.getElementById("weapons");
-  container.innerHTML = "";
+/* ================================================================
+   COLLAPSE STATE
+   Remembered across re-renders so searching/sorting doesn't reset
+   what the user has collapsed.
+   ================================================================ */
+const collapseState = {}; // { [typeName]: boolean }
 
-  const query = document.getElementById("search").value;
+function setAllCollapsed(collapsed) {
+  document.querySelectorAll('.section').forEach(section => {
+    section.classList.toggle('collapsed', collapsed);
 
-  const grouped = {};
+    const header = section.querySelector('.section-header');
+    if (header) header.setAttribute('aria-expanded', String(!collapsed));
 
-  weapons
-    .filter(w => w.type && matchesSearch(w, query))
-    .forEach(w => {
-      if (!grouped[w.type]) grouped[w.type] = [];
-      grouped[w.type].push(w);
-    });
-
-  Object.keys(grouped).forEach(type => {
-    const section = document.createElement("div");
-    section.className = "section";
-
-    const title = document.createElement("h2");
-    title.textContent = type;
-
-    title.onclick = () => {
-      const allSections = [...document.querySelectorAll(".section")];
-
-      // Sections visually sharing the same row
-      const sameRow = allSections.filter(
-        s => s.offsetTop === section.offsetTop
-      );
-
-      // Determine whether to collapse or expand
-      const shouldCollapse =
-        !section.classList.contains("collapsed");
-
-      sameRow.forEach(s => {
-        s.classList.toggle("collapsed", shouldCollapse);
-      });
-    };
-
-    const grid = document.createElement("div");
-    grid.className = "weapon-grid";
-
-    grouped[type].forEach(w => {
-      grid.appendChild(createCard(w));
-    });
-
-    section.appendChild(title);
-    section.appendChild(grid);
-    container.appendChild(section);
+    if (section.dataset.type) collapseState[section.dataset.type] = collapsed;
   });
 }
 
-/* ---------------- CARD ---------------- */
+document.getElementById('expand-all').addEventListener('click', () => setAllCollapsed(false));
+document.getElementById('collapse-all').addEventListener('click', () => setAllCollapsed(true));
 
-function createCard(w) {
-  const card = document.createElement("div");
-  card.className = "weapon-card";
+/* ================================================================
+   RENDER
+   ================================================================ */
+function render() {
+  const container   = document.getElementById('weapons');
+  const query       = document.getElementById('search').value.trim();
+  const sortKey     = document.getElementById('sort-select').value;
+  const isSearching = query.length > 0;
 
-  /* ---------------- SPRITE ---------------- */
+  container.innerHTML = '';
 
-  const spriteWrap = document.createElement("div");
-  spriteWrap.className = "sprite-wrap";
+  const filtered = sortWeapons(
+    allWeapons.filter(w => matchesSearch(w, query)),
+    sortKey
+  );
 
-  const sprite = document.createElement("div");
-  sprite.className = "sprite";
-
-  const index = spriteIndexMap[w.sprite];
-
-  // fallback if sprite missing
-  if (index == null) {
-    sprite.style.background = "#333";
+  // Update live result count
+  const countEl = document.getElementById('result-count');
+  if (isSearching) {
+    const n = filtered.length;
+    countEl.textContent = n === 0 ? 'No weapons found.' : `${n} weapon${n !== 1 ? 's' : ''} found`;
   } else {
-    const col = index % SPRITES_PER_ROW;
-    const row = Math.floor(index / SPRITES_PER_ROW);
-
-    const x = -(col * DISPLAY_SIZE);
-    const y = -(row * DISPLAY_SIZE);
-
-    sprite.style.backgroundPosition = `${x}px ${y}px`;
-
-    // IMPORTANT:
-    // scale entire atlas up from 64px -> 96px display
-    sprite.style.backgroundSize =
-      `${SPRITES_PER_ROW * DISPLAY_SIZE}px auto`;
+    countEl.textContent = '';
   }
 
-  /* ---------------- LEVEL ---------------- */
+  if (filtered.length === 0) return;
 
-  const level = document.createElement("div");
-  level.className = "level-badge";
-  level.textContent = w.displayLevel;
-  
-  spriteWrap.appendChild(sprite);
-  spriteWrap.appendChild(level);
-
-  /* ---------------- NAME ---------------- */
-
-  const name = document.createElement("div");
-  name.className = "weapon-name";
-  name.textContent = w.name;
-
-  /* ---------------- DAMAGE ---------------- */
-
-  const dmg = document.createElement("div");
-  dmg.className = "damage-list";
-
-  w.damage.forEach(d => {
-    const line = document.createElement("div");
-    line.style.marginTop = "4px";
-    line.style.fontWeight = "bold";
-    line.style.color = "#dddddd";
-    const scaled = d.scale * (w.level-1);
-
-    if (w.isWooden) {
-      line.textContent = `${d.type}: ${d.total}`;
-    } else if (d.scale > 0) {
-      line.textContent = `${d.type}: ${d.total} (${d.base}+${scaled})`;
-    } else {
-      line.textContent = `${d.type}: ${d.total}`;
-    }
-
-    dmg.appendChild(line);
+  // Group by type, preserving first-seen order from the (sorted) list
+  const typeOrder = [];
+  const grouped   = {};
+  filtered.forEach(w => {
+    if (!grouped[w.type]) { grouped[w.type] = []; typeOrder.push(w.type); }
+    grouped[w.type].push(w);
   });
 
-  /* ---------------- RESOURCE COST ---------------- */
+  typeOrder.forEach(type => {
+    container.appendChild(buildSection(type, grouped[type], isSearching));
+  });
+}
 
-  const costLine = document.createElement("div");
-  costLine.style.marginTop = "4px";
-  costLine.style.fontWeight = "bold";
-  costLine.style.color = "#ffd27a";
+/* ================================================================
+   SECTION
+   ================================================================ */
+function buildSection(type, weapons, isSearching) {
+  const section = document.createElement('div');
+  section.className = 'section';
+  section.dataset.type = type;
 
-  if ((w.type || "").toLowerCase() === "magic") {
-    costLine.textContent = `Eitr: ${w.cost}`;
+  // While searching, keep everything expanded so results are visible.
+  // Otherwise, restore whatever the user last set.
+  const isCollapsed = !isSearching && (collapseState[type] === true);
+  if (isCollapsed) section.classList.add('collapsed');
+
+  /* -- Header -- */
+  const header = document.createElement('div');
+  header.className = 'section-header';
+  header.setAttribute('role', 'button');
+  header.setAttribute('tabindex', '0');
+  header.setAttribute('aria-expanded', String(!isCollapsed));
+
+  const title = document.createElement('span');
+  title.className = 'section-title';
+  title.textContent = type;
+
+  const meta = document.createElement('span');
+  meta.className = 'section-meta';
+
+  const count = document.createElement('span');
+  count.className = 'section-count';
+  count.textContent = `${weapons.length}`;
+
+  const toggle = document.createElement('span');
+  toggle.className = 'section-toggle';
+  toggle.setAttribute('aria-hidden', 'true');
+  toggle.textContent = '▼';
+
+  meta.appendChild(count);
+  meta.appendChild(toggle);
+  header.appendChild(title);
+  header.appendChild(meta);
+
+  const toggleSection = (event) => {
+    const nowCollapsed = !section.classList.contains('collapsed');
+
+    // Shift+click on any header applies the same state to every section
+    if (event && event.shiftKey) {
+      setAllCollapsed(nowCollapsed);
+      return;
+    }
+
+    section.classList.toggle('collapsed', nowCollapsed);
+    header.setAttribute('aria-expanded', String(!nowCollapsed));
+    collapseState[type] = nowCollapsed;
+  };
+
+  header.addEventListener('click', toggleSection);
+  header.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSection(); }
+  });
+
+  /* -- Grid -- */
+  const grid = document.createElement('div');
+  grid.className = 'weapon-grid';
+  weapons.forEach(w => grid.appendChild(createCard(w)));
+
+  section.appendChild(header);
+  section.appendChild(grid);
+  return section;
+}
+
+/* ================================================================
+   CARD
+   ================================================================ */
+function createCard(w) {
+  const card = document.createElement('div');
+  card.className = 'weapon-card';
+
+  /* -- Sprite -- */
+  const spriteWrap = document.createElement('div');
+  spriteWrap.className = 'sprite-wrap';
+
+  if (w.sprite) {
+    const sprite = document.createElement('img');
+    sprite.className = 'sprite';
+    sprite.src = `sprites/${w.sprite}.png`;
+    sprite.alt = '';
+    sprite.addEventListener('error', () => {
+      sprite.replaceWith(spriteFallback(w));
+    }, { once: true });
+    spriteWrap.appendChild(sprite);
   } else {
-    costLine.textContent = `Stamina: ${w.cost}`;
+    spriteWrap.appendChild(spriteFallback(w));
   }
 
-  dmg.appendChild(costLine);
+  /* -- Level badge -- */
+  if (w.displayLevel > 0) {
+    const badge = document.createElement('div');
+    badge.className = 'level-badge';
+    badge.textContent = w.displayLevel;
+    spriteWrap.appendChild(badge);
+  }
 
-  /* ---------------- ASSEMBLE ---------------- */
+  /* -- Nostalgia badge -- */
+  if (w.nostalgia) {
+    const nb = document.createElement('div');
+    nb.className = 'nostalgia-badge';
+    nb.textContent = '★';
+    nb.title = 'Classic / nostalgia weapon';
+    spriteWrap.appendChild(nb);
+  }
 
+  /* -- Name -- */
+  const name = document.createElement('div');
+  name.className = 'weapon-name';
+  name.textContent = w.name;
+
+  /* -- Damage -- */
+  const dmgList = document.createElement('div');
+  dmgList.className = 'damage-list';
+
+  w.damage.forEach(d => {
+    const row = document.createElement('div');
+    row.className = 'damage-row';
+
+    const typeSpan = document.createElement('span');
+    typeSpan.className = 'damage-type';
+    typeSpan.textContent = d.type;
+
+    const valSpan = document.createElement('span');
+    valSpan.className = 'damage-value';
+
+    if (w.isWooden || d.scale === 0) {
+      // Flat damage — just the number
+      valSpan.textContent = d.total;
+    } else {
+      // Scaling damage — show breakdown, then the total
+      const detail = document.createElement('span');
+      detail.className = 'damage-detail';
+      detail.textContent = `(${d.base}+${d.scale * (w.level - 1)}) `;
+      valSpan.appendChild(detail);
+      valSpan.appendChild(document.createTextNode(d.total));
+    }
+
+    row.appendChild(typeSpan);
+    row.appendChild(valSpan);
+    dmgList.appendChild(row);
+  });
+
+  /* -- Cost -- */
+  if (w.cost > 0) {
+    const costRow = document.createElement('div');
+    costRow.className = 'cost-row';
+
+    const costLabel = document.createElement('span');
+    costLabel.className = 'cost-label';
+    costLabel.textContent = w.costLabel;
+
+    const costVal = document.createElement('span');
+    costVal.className = 'cost-value';
+    costVal.textContent = w.cost;
+
+    costRow.appendChild(costLabel);
+    costRow.appendChild(costVal);
+    dmgList.appendChild(costRow);
+  }
+
+  /* -- Assemble -- */
   card.appendChild(spriteWrap);
   card.appendChild(name);
-  card.appendChild(dmg);
-
+  card.appendChild(dmgList);
   return card;
+}
+
+/* ================================================================
+   HELPERS
+   ================================================================ */
+function nameInitials(name) {
+  return (name || '?')
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(w => w[0] || '')
+    .join('')
+    .toUpperCase() || '?';
+}
+
+function spriteFallback(w) {
+  const fallback = document.createElement('div');
+  fallback.className = 'sprite-fallback';
+  fallback.textContent = nameInitials(w.name);
+  if (w.sprite) fallback.title = `Sprite not found: "sprites/${w.sprite}.png"`;
+  return fallback;
 }
 </script>
 
